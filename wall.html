@@ -697,10 +697,16 @@
             time:tm, owner:!!dp.owner, who:"", dept:"", scheduled:td, src:"Beds24"});
           if(dp.owner && !noteCover[dp.lodge+"|ownerout"]){
             var rmsg = ruleMsg(dp.lodge, "owner_departure");
+            // Owner portal marks (dashboard.json, from the booking's CLEAN:/LINEN: lines)
+            var mk = [], md = [];
+            if(dp.no_linen){ mk.push("NO linen"); md.push("no bag out, no dirty linen to collect"); }
+            if(dp.no_clean){ mk.push("NO clean"); md.push("no turnaround clean (the cleaning check still happens)"); }
+            var mmsg = md.length ? "Owner portal: "+md.join("; ")+"." : "";
             items.push({key:"own-out|"+dp.lodge, col:"maint", kind:"ownerout", code:dp.lodge,
-              place:"", title:rmsg?"Owner departing":"Owner leaving", message:rmsg||"", status:null,
+              place:"", title:(rmsg?"Owner departing":"Owner leaving")+(mk.length?" · "+mk.join(" · "):""),
+              message:[mmsg, rmsg||""].filter(Boolean).join(" "), status:null,
               time:tm||null, when:td, owner:true, who:"", dept:"", scheduled:td, src:"Beds24",
-              note:rmsg?null:"Owner departure — they may use their own bedding & clean before leaving; query with admin if unsure."});
+              note:(rmsg||mmsg)?null:"Owner departure — they may use their own bedding & clean before leaving; query with admin if unsure."});
             ownerOutShown[dp.lodge]=true;
           }
         });
